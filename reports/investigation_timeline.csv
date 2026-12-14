@@ -1,0 +1,4 @@
+Timestamp (UTC),Source,Event,Detection,Source IP,Destination IP,Destination Port,Result
+2026-10-22 00:55:01.521,Suricata,Custom HTTP GET detection,Wazuh rule 86601,10.10.10.5,10.10.10.4,8000,HTTP traffic detected
+2026-10-22 01:01:59.965,Windows FIM,WazuhLab FIM test file created,Wazuh rule 554,N/A,N/A,N/A,File modification detected
+2026-10-22 12:00:08.840,Incident response,Incident record created,Investigation logging,10.10.10.5,10.10.10.4,8000,Incident logged for investigation
