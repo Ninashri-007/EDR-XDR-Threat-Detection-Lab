@@ -1,0 +1,15 @@
+{
+  "feed_name": "EDR-XDR Lab Simulated IOC Feed",
+  "feed_type": "academic_test_dataset",
+  "description": "A simulated IOC dataset used to demonstrate indicator lookup and threat intelligence enrichment.",
+  "indicators": [
+    {
+      "type": "ip",
+      "value": "198.51.100.23",
+      "classification": "simulated_test_indicator",
+      "description": "Documentation-only test IP address used to validate the IOC lookup workflow.",
+      "source": "Local Lab Dataset",
+      "status": "simulation"
+    }
+  ]
+}
