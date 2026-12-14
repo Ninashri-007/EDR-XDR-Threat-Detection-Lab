@@ -1,63 +1,46 @@
 import json
 import ipaddress
-from pathlib import Path
 from datetime import datetime, timezone
+from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path.home() / "edr-xdr-project" / "threat-intelligence"
 
 FEED_FILE = BASE_DIR / "ioc_feed.json"
 RESULT_FILE = BASE_DIR / "lookup_results.jsonl"
 
 
-def is_valid_ip(ip):
-    try:
-        ipaddress.ip_address(ip)
-        return True
-    except ValueError:
-        return False
+def lookup_ip(ip_address):
+    ip_address = str(ipaddress.ip_address(ip_address))
 
+    with FEED_FILE.open(encoding="utf-8") as file:
+        feed = json.load(file)
 
-def load_ioc_feed():
-    with open(FEED_FILE, "r", encoding="utf-8") as file:
-        return json.load(file)
-
-
-def lookup_ioc(ip):
-    if not is_valid_ip(ip):
-        return {
-            "indicator": ip,
-            "match_found": False,
-            "message": "Invalid IP address"
-        }
-
-    feed = load_ioc_feed()
-    match = None
-
-    for indicator in feed.get("indicators", []):
-        if (
-            indicator.get("type") == "ip"
-            and indicator.get("value") == ip
-        ):
-            match = indicator
-            break
+    matches = [
+        indicator
+        for indicator in feed["indicators"]
+        if indicator["type"] == "ipv4"
+        and indicator["indicator"] == ip_address
+    ]
 
     result = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "feed_name": feed.get("feed_name"),
-        "indicator": ip,
-        "match_found": match is not None,
-        "match_details": match
+        "indicator_checked": ip_address,
+        "match_found": bool(matches),
+        "feed_name": feed["feed_name"],
+        "matches": matches
     }
 
-    with open(RESULT_FILE, "a", encoding="utf-8") as file:
+    with RESULT_FILE.open("a", encoding="utf-8") as file:
         file.write(json.dumps(result) + "\n")
 
-    return result
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":
-    target_ip = input("Enter an IP address to check: ")
+    test_ip = input("Enter an IP address to check: ").strip()
 
-    result = lookup_ioc(target_ip)
+    try:
+        lookup_ip(test_ip)
+    except ValueError:
+        print("Invalid IP address. Please enter a valid IPv4 or IPv6 address.")
 
-    print(json.dumps(result, indent=4))
